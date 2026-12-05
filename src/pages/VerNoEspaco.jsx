@@ -38,6 +38,53 @@ const passos = [
   'A tenda aparece no ar e desce até o chão. Arraste para posicionar e ande em volta.',
 ];
 
+// Gerador de QR code (MIT), carregado só quando a página é aberta no computador
+const QR_SRC = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+
+function QrCode({ url }) {
+  const [caminho, setCaminho] = useState(null);
+  useEffect(() => {
+    let ativo = true;
+    const gerar = () => {
+      if (!ativo || !window.qrcode) return;
+      const qr = window.qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      const n = qr.getModuleCount();
+      let d = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+      setCaminho({ n, d });
+    };
+    let script = document.querySelector(`script[src="${QR_SRC}"]`);
+    if (window.qrcode) gerar();
+    else {
+      if (!script) {
+        script = document.createElement('script');
+        script.src = QR_SRC;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', gerar);
+    }
+    return () => {
+      ativo = false;
+      script?.removeEventListener('load', gerar);
+    };
+  }, [url]);
+
+  if (!caminho) return <div className="h-40 w-40 animate-pulse rounded-xl bg-white" />;
+  return (
+    <svg
+      viewBox={`-2 -2 ${caminho.n + 4} ${caminho.n + 4}`}
+      className="h-40 w-40 shrink-0 rounded-xl bg-white"
+      role="img"
+      aria-label="QR code para abrir esta página no celular"
+      shapeRendering="crispEdges"
+    >
+      <path d={caminho.d} fill="#111827" />
+    </svg>
+  );
+}
+
 const isMobile = () => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 // Google Analytics (gtag do index.html), se estiver carregado
@@ -144,13 +191,22 @@ const VerNoEspaco = () => {
         </div>
 
         <div className="lg:col-span-5">
-          {temAR === false && (
-            <p className="mb-8 rounded-2xl bg-coral/15 p-5 font-medium">
-              {isMobile()
-                ? 'Este celular ou navegador não tem suporte à câmera em realidade aumentada. Tente pelo Chrome (Android) ou Safari (iPhone), ou chame a gente no WhatsApp que ajudamos a escolher o tamanho.'
-                : 'Para ver a tenda no seu espaço, abra esta página no celular. No computador, dá para girar o modelo 3D com o mouse.'}
-            </p>
-          )}
+          {temAR === false &&
+            (isMobile() ? (
+              <p className="mb-8 rounded-2xl bg-coral/15 p-5 font-medium">
+                Este celular ou navegador não tem suporte à câmera em realidade aumentada. Tente pelo Chrome (Android) ou
+                Safari (iPhone), ou chame a gente no WhatsApp que ajudamos a escolher o tamanho.
+              </p>
+            ) : (
+              <div className="mb-8 flex flex-col items-center gap-5 rounded-2xl bg-lona-sky p-5 sm:flex-row">
+                <QrCode url={`${window.location.origin}/ver-no-meu-espaco?tamanho=${tamanho}`} />
+                <p className="font-medium">
+                  <strong className="block font-display text-xl font-extrabold">Abra no celular</strong>
+                  Aponte a câmera do celular para o QR code e veja a {tenda.title} no seu espaço. Aqui no computador, dá para
+                  girar o modelo 3D com o mouse.
+                </p>
+              </div>
+            ))}
           {falhouAR && (
             <p role="alert" className="mb-8 rounded-2xl bg-coral/15 p-5 font-medium">
               Não foi possível abrir a câmera. Confira se o navegador tem permissão para usar a câmera e tente de novo.
