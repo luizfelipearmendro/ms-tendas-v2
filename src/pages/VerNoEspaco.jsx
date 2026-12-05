@@ -9,8 +9,9 @@ import { cn } from '../lib/utils';
 
 // Visualizador 3D/AR do Google, carregado só nesta página (e só no navegador).
 // Atenção: `ar` precisa ser {true}; o React 19 passa como propriedade e "" desligaria o AR.
-// Scene Viewer primeiro no Android: o modo WebXR do model-viewer pode encolher a tenda para caber na tela
-// e só depois voltar ao tamanho real, o que distorce a noção de altura.
+// WebXR primeiro: roda dentro do Chrome. O Scene Viewer depende do app Google e, num teste real,
+// o botão não abriu nada; fica só como reserva. No celular o WebXR mantém escala 1:1 (a tenda só
+// "flutua" na frente da câmera até achar o chão e então desce).
 const MODEL_VIEWER_SRC = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
 
 const semInscricao = () => () => {};
@@ -33,7 +34,7 @@ function useModelViewer() {
 const passos = [
   'Escolha o tamanho da tenda.',
   'Toque em "Ver no meu espaço" e permita o uso da câmera.',
-  'Aponte o celular para o chão e mova devagar até a tenda aparecer.',
+  'Aponte o celular para o chão e mova devagar: a tenda aparece no ar e desce até o chão.',
   'Arraste para posicionar e ande em volta: ela está em tamanho real.',
 ];
 
@@ -74,7 +75,7 @@ const VerNoEspaco = () => {
                 src={`/models/tenda-${tamanho}.glb`}
                 alt={`Modelo 3D da ${tenda.title} em tamanho real`}
                 ar={true}
-                ar-modes="scene-viewer quick-look webxr"
+                ar-modes="webxr scene-viewer quick-look"
                 ar-scale="fixed"
                 ar-placement="floor"
                 camera-controls=""
