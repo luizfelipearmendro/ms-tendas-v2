@@ -21,6 +21,11 @@ export const pages = {
     description:
       'Peça seu orçamento de aluguel de tendas em Cuiabá pelo WhatsApp. Atendimento rápido para festas, feiras e eventos corporativos.',
   },
+  '/ver-no-meu-espaco': {
+    title: 'Ver a Tenda no Meu Espaço | MS Tendas',
+    description:
+      'Veja pela câmera do celular, em tamanho real, se a tenda 3x3, 4x4 ou 5x5 cabe no local do seu evento antes de alugar.',
+  },
 };
 
 export const notFound = {

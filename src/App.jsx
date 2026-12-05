@@ -8,6 +8,7 @@ import Home from './pages/Home'
 import Tendas from './pages/Tendas'
 import Galeria from './pages/Galeria'
 import Contato from './pages/Contato'
+import VerNoEspaco from './pages/VerNoEspaco'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -23,7 +24,8 @@ function App() {
             <Route path="/tendas" element={<Tendas />} />
             <Route path="/galeria" element={<Galeria />} />
             <Route path="/contato" element={<Contato />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="/ver-no-meu-espaco" element={<VerNoEspaco />} />
+            <Route path="*"element={<NotFound />} />
           </Routes>
         </main>
 
