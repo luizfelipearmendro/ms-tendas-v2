@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Check, MessageCircle } from 'lucide-react';
+import { Check, MessageCircle, Smartphone } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import TentSizes from '../components/TentSizes';
 import TriangleReveal from '../components/motion/TriangleReveal';
@@ -51,7 +51,7 @@ const Tendas = () => {
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button
                   href={getWhatsAppUrl(`Olá! Vim pelo site e gostaria de um orçamento da ${tenda.title}.`)}
                   variant="whatsapp"
@@ -63,6 +63,14 @@ const Tendas = () => {
                   Formulário
                 </Button>
               </div>
+              <Button
+                to={`/ver-no-meu-espaco?tamanho=${tenda.id}`}
+                variant="primary"
+                icon={<Smartphone size={18} />}
+                className="mt-3 w-full sm:w-auto"
+              >
+                Ver no meu espaço
+              </Button>
             </motion.div>
           </article>
         ))}

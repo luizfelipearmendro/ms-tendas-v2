@@ -4,17 +4,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Reproduz as tendas das fotos: pés e moldura em tubo grafite, mãos-francesas nos cantos,
+// caibros sob a lona até o topo e lona branca com barra reta (sem ondas).
 const MEDIDAS = {
-  alturaPe: 2.5, // do chão até a borda de baixo da sanefa
-  alturaSanefa: 0.25,
+  alturaPe: 2.5, // do chão até a moldura / borda da lona (vão livre)
   alturaTopo: 3.8, // do chão até o topo da pirâmide
-  tubo: 0.06, // seção dos pés (tubo quadrado)
-  ondaSanefa: 0.5, // largura de cada "ondinha" da sanefa
-  profundidadeOnda: 0.08,
+  tubo: 0.06, // pés (tubo quadrado)
+  tuboMoldura: 0.05, // moldura, caibros e mãos-francesas
+  barraLona: 0.08, // barra reta da lona que cobre a moldura
+  beiralLona: 0.03, // quanto a lona passa da moldura
+  maoFrancesa: 0.5, // comprimento de cada perna da mão-francesa (na vertical e na horizontal)
 };
 
 const LONA = [0.96, 0.96, 0.94, 1];
-const METAL = [0.55, 0.57, 0.6, 1];
+const METAL = [0.24, 0.25, 0.27, 1];
 const PISO = [0.11, 0.31, 0.85, 0.28]; // azul da marca, translúcido
 
 // --- malha ---------------------------------------------------------------
@@ -57,46 +60,86 @@ function caixa(m, [x0, y0, z0], [x1, y1, z1]) {
   quad(m, v(0, 1, 1), v(1, 1, 1), v(1, 1, 0), v(0, 1, 0)); // topo
 }
 
+// Tubo de seção quadrada entre dois pontos quaisquer
+function tuboEntre(m, p0, p1, largura) {
+  const d = norm(sub(p1, p0));
+  const ref = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const u = norm(cross(d, ref)).map((c) => (c * largura) / 2);
+  const v = norm(cross(d, u)).map((c) => (c * largura) / 2);
+  const canto = (p, su, sv) => [0, 1, 2].map((j) => p[j] + su * u[j] + sv * v[j]);
+  const sinais = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ];
+  const a = sinais.map(([su, sv]) => canto(p0, su, sv));
+  const b = sinais.map(([su, sv]) => canto(p1, su, sv));
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    quad(m, a[i], a[j], b[j], b[i], true);
+  }
+  quad(m, a[0], a[1], a[2], a[3], true);
+  quad(m, b[0], b[1], b[2], b[3], true);
+}
+
 function tenda(lado) {
-  const { alturaPe, alturaSanefa, alturaTopo, tubo, ondaSanefa, profundidadeOnda } = MEDIDAS;
+  const { alturaPe, alturaTopo, tubo, tuboMoldura, barraLona, beiralLona, maoFrancesa } = MEDIDAS;
   const h = lado / 2;
-  const beiral = alturaPe + alturaSanefa;
   const lona = novaMalha();
   const metal = novaMalha();
   const piso = novaMalha();
 
-  // Telhado: 4 faces até o topo
-  const topo = [0, alturaTopo, 0];
-  const cantos = [
-    [-h, beiral, h],
-    [h, beiral, h],
-    [h, beiral, -h],
-    [-h, beiral, -h],
+  // Centro dos pés, recuados meio tubo para dentro da área
+  const c = h - tubo / 2;
+  const pes = [
+    [-c, c],
+    [c, c],
+    [c, -c],
+    [-c, -c],
   ];
-  for (let i = 0; i < 4; i++) tri(lona, cantos[i], cantos[(i + 1) % 4], topo, true);
+  const yMoldura = alturaPe + tuboMoldura / 2;
 
-  // Sanefa: faixa vertical em volta, com a borda de baixo ondulada
-  const ondas = Math.max(1, Math.round(lado / ondaSanefa));
-  const passos = 8;
+  // Pés
+  const r = tubo / 2;
+  for (const [x, z] of pes) caixa(metal, [x - r, 0, z - r], [x + r, alturaPe + tuboMoldura, z + r]);
+
+  // Moldura no alto, ligando os pés
   for (let i = 0; i < 4; i++) {
-    const a = cantos[i];
-    const b = cantos[(i + 1) % 4];
-    const n = ondas * passos;
-    for (let k = 0; k < n; k++) {
-      const t0 = k / n;
-      const t1 = (k + 1) / n;
-      const yBaixo = (t) => alturaPe + profundidadeOnda * (1 - Math.sin(Math.PI * ((t * ondas) % 1)));
-      const p = (t, y) => [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t];
-      quad(lona, p(t0, yBaixo(t0)), p(t1, yBaixo(t1)), p(t1, beiral), p(t0, beiral), true);
-    }
+    const [x0, z0] = pes[i];
+    const [x1, z1] = pes[(i + 1) % 4];
+    tuboEntre(metal, [x0, yMoldura, z0], [x1, yMoldura, z1], tuboMoldura);
   }
 
-  // Pés nos 4 cantos
-  const r = tubo / 2;
-  for (const [x, , z] of cantos) {
-    const cx = x - Math.sign(x) * r;
-    const cz = z - Math.sign(z) * r;
-    caixa(metal, [cx - r, 0, cz - r], [cx + r, beiral, cz + r]);
+  // Mãos-francesas: de cada pé até a moldura, nos dois lados
+  for (const [x, z] of pes) {
+    const de = [x, alturaPe - maoFrancesa, z];
+    tuboEntre(metal, de, [x - Math.sign(x) * maoFrancesa, yMoldura, z], tuboMoldura * 0.8);
+    tuboEntre(metal, de, [x, yMoldura, z - Math.sign(z) * maoFrancesa], tuboMoldura * 0.8);
+  }
+
+  // Caibros sob a lona: dos cantos até o topo; nas tendas maiores, também do meio de cada lado
+  const topoCaibro = [0, alturaTopo - 0.06, 0];
+  const yCaibro = alturaPe + tuboMoldura;
+  const bases = pes.map(([x, z]) => [x, yCaibro, z]);
+  if (lado >= 4) bases.push([0, yCaibro, c], [c, yCaibro, 0], [0, yCaibro, -c], [-c, yCaibro, 0]);
+  for (const b of bases) tuboEntre(metal, b, topoCaibro, tuboMoldura);
+
+  // Lona: pirâmide apoiada sobre a moldura + barra reta em volta
+  const e = h + beiralLona;
+  const yBeiral = alturaPe + barraLona;
+  const topo = [0, alturaTopo, 0];
+  const beiral = [
+    [-e, yBeiral, e],
+    [e, yBeiral, e],
+    [e, yBeiral, -e],
+    [-e, yBeiral, -e],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const a = beiral[i];
+    const b = beiral[(i + 1) % 4];
+    tri(lona, a, b, topo, true);
+    quad(lona, [a[0], alturaPe, a[2]], [b[0], alturaPe, b[2]], b, a, true);
   }
 
   // Área ocupada no chão (levemente acima para não "piscar" com o piso real)

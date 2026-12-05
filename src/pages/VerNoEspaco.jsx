@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Box, MessageCircle, Smartphone } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import Button from '../components/Button';
@@ -6,8 +7,11 @@ import { tendas } from '../data/tendas';
 import { getWhatsAppUrl } from '../config/site';
 import { cn } from '../lib/utils';
 
-// Visualizador 3D/AR do Google, carregado só nesta página (e só no navegador)
+// Visualizador 3D/AR do Google, carregado só nesta página (e só no navegador).
+// Atenção: `ar` precisa ser {true}; o React 19 passa como propriedade e "" desligaria o AR.
 const MODEL_VIEWER_SRC = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+
+const semInscricao = () => () => {};
 
 function useModelViewer() {
   const [pronto, setPronto] = useState(false);
@@ -34,7 +38,12 @@ const passos = [
 const VerNoEspaco = () => {
   const pronto = useModelViewer();
   const viewer = useRef(null);
-  const [tamanho, setTamanho] = useState(tendas[0].id);
+  // O tamanho vem do link (?tamanho=4x4). Só é lido após a hidratação, porque o HTML pré-renderizado é sempre o 3x3.
+  const [params, setParams] = useSearchParams();
+  const hidratado = useSyncExternalStore(semInscricao, () => true, () => false);
+  const pedido = hidratado ? params.get('tamanho') : null;
+  const tamanho = tendas.some((t) => t.id === pedido) ? pedido : tendas[0].id;
+  const setTamanho = (id) => setParams({ tamanho: id }, { replace: true, preventScrollReset: true });
   const [temAR, setTemAR] = useState(null);
   const tenda = tendas.find((t) => t.id === tamanho);
 
@@ -62,7 +71,7 @@ const VerNoEspaco = () => {
                 ref={viewer}
                 src={`/models/tenda-${tamanho}.glb`}
                 alt={`Modelo 3D da ${tenda.title} em tamanho real`}
-                ar=""
+                ar={true}
                 ar-modes="webxr scene-viewer quick-look"
                 ar-scale="fixed"
                 ar-placement="floor"

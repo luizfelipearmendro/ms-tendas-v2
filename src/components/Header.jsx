@@ -11,6 +11,8 @@ const navLinks = [
   { name: 'Início', path: '/' },
   { name: 'Tendas', path: '/tendas' },
   { name: 'Galeria', path: '/galeria' },
+  // Rótulo longo: no desktop só aparece a partir de lg, para não estourar a barra entre md e lg
+  { name: 'Ver no meu espaço', path: '/ver-no-meu-espaco', soLg: true },
   { name: 'Contato', path: '/contato' },
 ];
 
@@ -50,7 +52,8 @@ const Header = () => {
               key={link.path}
               to={link.path}
               className={cn(
-                'group relative py-2 font-semibold transition-colors',
+                'group relative whitespace-nowrap py-2 font-semibold transition-colors',
+                link.soLg && 'hidden lg:block',
                 isActive(link.path) ? 'text-lona' : 'text-ink/70 hover:text-ink'
               )}
             >

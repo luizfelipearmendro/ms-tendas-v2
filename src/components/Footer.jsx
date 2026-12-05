@@ -52,6 +52,7 @@ const Footer = () => {
                 ['Início', '/'],
                 ['Nossas Tendas', '/tendas'],
                 ['Galeria de Fotos', '/galeria'],
+                ['Ver no meu espaço', '/ver-no-meu-espaco'],
                 ['Solicitar Orçamento', '/contato'],
               ].map(([name, path]) => (
                 <li key={path}>
