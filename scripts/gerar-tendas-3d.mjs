@@ -148,7 +148,8 @@ function tenda(lado) {
 
   return [
     { malha: lona, cor: LONA, nome: 'lona', rugosidade: 0.85, metal: 0, duplo: false },
-    { malha: metal, cor: METAL, nome: 'estrutura', rugosidade: 0.45, metal: 0.7, duplo: false },
+    // Pouco metálico: com reflexo alto, o AR deixava a estrutura prateada em vez de grafite
+    { malha: metal, cor: METAL, nome: 'estrutura', rugosidade: 0.6, metal: 0.15, duplo: false },
     { malha: piso, cor: PISO, nome: 'area', rugosidade: 1, metal: 0, duplo: true, transparente: true },
   ];
 }
