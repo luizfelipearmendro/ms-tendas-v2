@@ -34,9 +34,14 @@ function useModelViewer() {
 const passos = [
   'Escolha o tamanho da tenda.',
   'Toque em "Ver no meu espaço" e permita o uso da câmera.',
-  'Aponte o celular para o chão e mova devagar: a tenda aparece no ar e desce até o chão.',
-  'Arraste para posicionar e ande em volta: ela está em tamanho real.',
+  'Antes da tenda aparecer, mova o celular devagar de um lado para o outro, apontando para o chão, por uns 5 segundos. É assim que ele calcula o tamanho real.',
+  'A tenda aparece no ar e desce até o chão. Arraste para posicionar e ande em volta.',
 ];
+
+const isMobile = () => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+// Google Analytics (gtag do index.html), se estiver carregado
+const registrar = (evento, dados) => window.gtag?.('event', evento, dados);
 
 const VerNoEspaco = () => {
   const pronto = useModelViewer();
@@ -48,14 +53,31 @@ const VerNoEspaco = () => {
   const tamanho = tendas.some((t) => t.id === pedido) ? pedido : tendas[0].id;
   const setTamanho = (id) => setParams({ tamanho: id }, { replace: true, preventScrollReset: true });
   const [temAR, setTemAR] = useState(null);
+  const [falhouAR, setFalhouAR] = useState(false);
   const tenda = tendas.find((t) => t.id === tamanho);
 
   useEffect(() => {
     const el = viewer.current;
     if (!pronto || !el) return;
     const checar = () => setTemAR(Boolean(el.canActivateAR));
+    const status = (e) => {
+      const s = e.detail?.status;
+      const dados = { tamanho: el.src.match(/tenda-(\dx\d)/)?.[1] };
+      if (s === 'session-started') {
+        setFalhouAR(false);
+        registrar('ar_aberto', dados);
+      }
+      if (s === 'failed') {
+        setFalhouAR(true);
+        registrar('ar_falhou', dados);
+      }
+    };
     el.addEventListener('load', checar);
-    return () => el.removeEventListener('load', checar);
+    el.addEventListener('ar-status', status);
+    return () => {
+      el.removeEventListener('load', checar);
+      el.removeEventListener('ar-status', status);
+    };
   }, [pronto]);
 
   return (
@@ -88,6 +110,7 @@ const VerNoEspaco = () => {
                 <button
                   slot="ar-button"
                   type="button"
+                  onClick={() => registrar('ar_clique', { tamanho })}
                   className="absolute bottom-5 left-1/2 inline-flex h-14 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-lona px-7 font-semibold text-white shadow-lg"
                 >
                   <Smartphone size={18} /> Ver no meu espaço
@@ -123,7 +146,14 @@ const VerNoEspaco = () => {
         <div className="lg:col-span-5">
           {temAR === false && (
             <p className="mb-8 rounded-2xl bg-coral/15 p-5 font-medium">
-              Para ver a tenda no seu espaço, abra esta página no celular. No computador, dá para girar o modelo 3D com o mouse.
+              {isMobile()
+                ? 'Este celular ou navegador não tem suporte à câmera em realidade aumentada. Tente pelo Chrome (Android) ou Safari (iPhone), ou chame a gente no WhatsApp que ajudamos a escolher o tamanho.'
+                : 'Para ver a tenda no seu espaço, abra esta página no celular. No computador, dá para girar o modelo 3D com o mouse.'}
+            </p>
+          )}
+          {falhouAR && (
+            <p role="alert" className="mb-8 rounded-2xl bg-coral/15 p-5 font-medium">
+              Não foi possível abrir a câmera. Confira se o navegador tem permissão para usar a câmera e tente de novo.
             </p>
           )}
 
@@ -152,16 +182,34 @@ const VerNoEspaco = () => {
             </div>
           </dl>
 
-          <p className="mt-6 text-ink-soft">
-            O quadrado azul no chão é a área que a tenda ocupa. Em asfalto ou concreto, cada pé leva um tambor ao lado:
-            deixe uma folga em volta.
-          </p>
+          <h3 className="mt-10 font-display text-xl font-extrabold">Como saber se cabe</h3>
+          <ul className="mt-4 space-y-3 text-ink-soft">
+            <li>
+              <strong className="text-ink">Olhe o contorno azul no chão:</strong> é a área exata da tenda. Se ele passa por cima
+              de um carro, muro, árvore ou vaso, aquele objeto fica dentro da tenda.
+            </li>
+            <li>
+              <strong className="text-ink">Confie no chão, não no telhado:</strong> o celular não percebe o que está na frente,
+              então a tenda virtual aparece por cima dos objetos mesmo quando eles estariam na frente dela.
+            </li>
+            <li>
+              <strong className="text-ink">Plaquinhas com a medida:</strong> mostram a largura de cada lado e o pé-direito de 2,50 m.
+            </li>
+            <li>
+              <strong className="text-ink">Tenda parecendo pequena?</strong> Feche, aponte para o chão, mova o celular de um lado
+              para o outro por alguns segundos e abra de novo. Com pouca luz ou piso muito liso, a medida fica menos precisa.
+            </li>
+            <li>
+              Em asfalto ou concreto, cada pé leva um tambor ao lado: deixe uma folga em volta.
+            </li>
+          </ul>
 
           <Button
             href={getWhatsAppUrl(`Olá! Vi a ${tenda.title} no meu espaço pelo site e gostaria de um orçamento.`)}
             variant="whatsapp"
             icon={<MessageCircle size={18} />}
             className="mt-8"
+            onClick={() => registrar('orcamento_ar', { tamanho })}
           >
             Cabe! Quero orçar
           </Button>
