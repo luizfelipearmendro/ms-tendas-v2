@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" width="320" height="96">
+  <g fill="#1F2937">
+    <path d="M10 52l58-10 22-30h10l-10 28 30-5 8-10h7l-4 14 4 14h-7l-8-10-30-5 10 28h-10L68 66z" transform="translate(-4 4) scale(.82)"/>
+  </g>
+  <text x="112" y="46" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="34" letter-spacing="-.5" fill="#1F2937">Aeroporto</text>
+  <text x="113" y="72" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.5" letter-spacing="1.6" fill="#4B5563">SANTO ANTÔNIO</text>
+</svg>

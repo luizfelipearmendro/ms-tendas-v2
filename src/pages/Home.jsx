@@ -6,6 +6,7 @@ import TentBuild from '../components/motion/TentBuild';
 import TriangleReveal from '../components/motion/TriangleReveal';
 import TentSizes from '../components/TentSizes';
 import HorizontalGallery from '../components/HorizontalGallery';
+import ClientLogos from '../components/ClientLogos';
 import Button from '../components/Button';
 import { TentMark } from '../components/Logo';
 import { getWhatsAppUrl, GOOGLE_RATING, GOOGLE_REVIEWS_COUNT } from '../config/site';
@@ -119,7 +120,7 @@ const FactsStrip = () => (
 );
 
 const Medidas = () => (
-  <section id="medidas" className="scroll-mt-20 py-24 lg:py-32">
+  <section id="medidas" className="scroll-mt-20 pb-24 pt-20 lg:pb-32 lg:pt-24">
     <div className="mx-auto max-w-7xl px-5 sm:px-8">
       <motion.div {...inViewUp()} className="mb-12 max-w-3xl">
         <Eyebrow>Medidas</Eyebrow>
@@ -246,15 +247,18 @@ const Diferenciais = () => (
   </section>
 );
 
+// `title` aparece numa etiqueta sobre a foto (nome do cliente).
 const galeria = [
-  { src: '/images/tenda1.jpg', alt: 'Tenda na Arena Pantanal' },
-  { src: '/images/tenda12.jpg', alt: 'Tendas com cortinas em jardim florido' },
-  { src: '/images/tenda19.jpeg', alt: 'Tendas em evento do Sebrae' },
-  { src: '/images/tenda8.jpg', alt: 'Tendas iluminadas à noite ao redor de uma piscina' },
-  { src: '/images/tenda37.jpeg', alt: 'Tendas montadas em área com árvores e bancos' },
-  { src: '/images/tenda4.jpg', alt: 'Tendas montadas na Polícia Rodoviária Federal' },
-  { src: '/images/tenda33.jpeg', alt: 'Tenda em jardim com flores laranjas' },
-  { src: '/images/tenda5.jpg', alt: 'Tendas em área aberta com jardim' },
+  { src: '/images/cliente-vivart.jpg', alt: 'Tenda montada na entrada da Vivart', title: 'Vivart' },
+  { src: '/images/tenda14.jpeg', alt: 'Fileira de tendas com cadeiras vermelhas em campo de grama sintética' },
+  { src: '/images/tenda21.jpeg', alt: 'Tendas montadas na frente da Faculdade Católica de Mato Grosso', title: 'Faculdade Católica' },
+  { src: '/images/cliente-komatsu.jpg', alt: 'Tenda montada no pátio da Komatsu', title: 'Komatsu' },
+  { src: '/images/tenda38.jpeg', alt: 'Tendas montadas em deck de madeira entre árvores' },
+  { src: '/images/cliente-saude-livre.jpg', alt: 'Tenda montada na entrada da Saúde Livre', title: 'Saúde Livre' },
+  { src: '/images/tenda35.jpeg', alt: 'Tenda em jardim com palmeiras ao lado da piscina' },
+  { src: '/images/cliente-aeroporto-santo-antonio.jpg', alt: 'Tendas montadas no aeroporto de Santo Antônio, com avião ao fundo', title: 'Aeroporto de Santo Antônio' },
+  { src: '/images/tenda10.jpg', alt: 'Tendas com cortinas brancas em jardim florido' },
+  { src: '/images/tenda17.jpg', alt: 'Tenda montada em gramado num dia de sol' },
 ];
 
 const GaleriaHeader = () => (
@@ -294,10 +298,11 @@ const Home = () => (
   <>
     <Hero />
     <FactsStrip />
+    <ClientLogos />
     <Medidas />
     <ComoMontamos />
     <Diferenciais />
-    <HorizontalGallery images={galeria} header={<GaleriaHeader />} />
+    <HorizontalGallery images={galeria} header={<GaleriaHeader />} endLink={{ to: '/galeria', label: 'Ver todas as fotos' }} />
     <Avaliacoes />
   </>
 );

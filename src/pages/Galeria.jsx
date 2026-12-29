@@ -4,7 +4,21 @@ import { X, ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import TriangleReveal from '../components/motion/TriangleReveal';
 
-const images = [
+// Fotos montadas em clientes: o nome aparece sempre, numa etiqueta sobre a foto.
+const fotosClientes = [
+  { src: "/images/cliente-komatsu.jpg", title: "Komatsu" },
+  { src: "/images/cliente-saude-livre.jpg", title: "Saúde Livre - Clínica de Vacinação" },
+  { src: "/images/cliente-vivart.jpg", title: "Vivart" },
+  { src: "/images/cliente-sefaz.jpg", title: "Sefaz" },
+  { src: "/images/cliente-fazenda-ufmt.jpg", title: "Fazenda Experimental UFMT" },
+  { src: "/images/cliente-uniodonto.jpg", title: "Uniodonto" },
+  { src: "/images/cliente-unic.jpg", title: "Unic" },
+  { src: "/images/cliente-aeroporto-santo-antonio.jpg", title: "Aeroporto de Santo Antônio" },
+  { src: "/images/cliente-tbo.jpg", title: "TV Brasil Oeste" },
+  { src: "/images/cliente-sefaz-2.jpg", title: "Sefaz" }
+];
+
+const fotos = [
   { src: "/images/tenda22.jpeg", title: "" },
   { src: "/images/tenda23.jpeg", title: "" },
   { src: "/images/tenda24.jpeg", title: "" },
@@ -46,6 +60,13 @@ const images = [
   { src: "/images/tenda20.jpeg", title: "Festa em Condomínio" },
   { src: "/images/tenda21.jpeg", title: "" }
 ];
+
+// A grade preenche coluna por coluna; intercalar espalha as fotos de clientes por todas as colunas.
+const passo = Math.floor(fotos.length / fotosClientes.length);
+const images = fotos.flatMap((foto, i) => {
+  const cliente = i % passo === 0 && fotosClientes[i / passo];
+  return cliente ? [{ ...cliente, cliente: true }, foto] : [foto];
+});
 
 const fallbackAlt = 'Tenda montada pela MS Tendas';
 
@@ -96,8 +117,13 @@ const Galeria = () => {
                   loading="lazy"
                   className="h-auto w-full transition-transform duration-700 ease-out-expo group-hover:scale-105"
                 />
+                {image.cliente && (
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3.5 py-1.5 font-display text-sm font-bold text-ink shadow-sm backdrop-blur">
+                    {image.title}
+                  </span>
+                )}
                 <span className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-ink/75 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  <span className="font-display text-lg font-bold text-white">{image.title}</span>
+                  <span className="font-display text-lg font-bold text-white">{!image.cliente && image.title}</span>
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lona">
                     <Expand size={18} />
                   </span>
