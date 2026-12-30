@@ -120,7 +120,7 @@ const ClientLogos = () => {
   const fechar = useCallback(() => setAberta(null), []);
 
   return (
-    <section aria-labelledby="clientes-titulo" className="pb-10 pt-20 lg:pb-12 lg:pt-24">
+    <section aria-labelledby="clientes-titulo" className="bg-white py-20 lg:py-24">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
